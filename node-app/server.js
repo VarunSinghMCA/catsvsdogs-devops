@@ -6,7 +6,7 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
 const MONGO_URL = process.env.MONGO_URL;
-const MESSAGE = 'Hello from the main branch';
+const MESSAGE = 'Hello from the feature branch';
 
 let notes = null;            // MongoDB collection, when available
 const memory = [];
