@@ -50,6 +50,7 @@ app.get('/', async (req, res, next) => {
 <p>Version: <b>${VERSION}</b></p>
 <p>Storage: ${db ? 'mongodb' : 'memory'}</p>
 <p>Pod: ${process.env.HOSTNAME || 'local'}</p>
+<p>Deployed automatically by Jenkins</p>
 </body>`);
   } catch (err) { next(err); }
 });
