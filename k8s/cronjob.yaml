@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: catsdogs-cleanup
+spec:
+  schedule: "*/2 * * * *"   # every 2 minutes, for the demo
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: varunsinghbot/catsvsdogs:v2
+              command: ["node", "scripts/cleanup.js"]
+              envFrom:
+                - configMapRef:
+                    name: catsdogs-config
+                    optional: true
+                - secretRef:
+                    name: catsdogs-secret
+                    optional: true

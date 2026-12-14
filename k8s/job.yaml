@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: catsdogs-report-job
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: report
+          image: varunsinghbot/catsvsdogs:v2
+          command: ["node", "scripts/report.js"]
+          envFrom:
+            - secretRef:
+                name: catsdogs-secret
+                optional: true

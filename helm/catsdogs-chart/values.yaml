@@ -1,0 +1,15 @@
+replicaCount: 2
+image:
+  repository: varunsinghbot/catsvsdogs
+  tag: v2
+title: "Cats vs Dogs - Helm release 1"
+existingSecret: catsdogs-secret
+service:
+  port: 80
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi

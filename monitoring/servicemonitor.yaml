@@ -1,0 +1,16 @@
+# Tells Prometheus to scrape /metrics from the app's Service
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: catsdogs
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: ["default"]
+  selector:
+    matchLabels:
+      app: catsdogs
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

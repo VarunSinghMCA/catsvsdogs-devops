@@ -1,0 +1,58 @@
+# Values for the kube-prometheus-stack Helm chart
+grafana:
+  adminPassword: admin123
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    serviceMonitorSelectorNilUsesHelmValues: false
+
+# Alert rules
+additionalPrometheusRulesMap:
+  catsdogs-rules:
+    groups:
+      - name: catsdogs-alerts
+        rules:
+          - alert: CatsDogsDown
+            expr: kube_deployment_status_replicas_available{namespace="default",deployment="catsdogs"} == 0
+            for: 30s
+            labels:
+              severity: critical
+            annotations:
+              summary: "Cats vs Dogs has no available Pods"
+          - alert: CatsDogsHighCPU
+            expr: rate(process_cpu_seconds_total{service="catsdogs-service"}[1m]) > 0.18
+            for: 30s
+            labels:
+              severity: warning
+            annotations:
+              summary: "Pod {{ $labels.pod }} is above 70% of its CPU limit"
+          - alert: CatsDogsHighMemory
+            expr: process_resident_memory_bytes{service="catsdogs-service"} > 200 * 1024 * 1024
+            for: 1m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Pod {{ $labels.pod }} is using more than 200 MiB"
+
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: "null"
+      group_by: ["alertname"]
+      group_wait: 10s
+      group_interval: 30s
+      repeat_interval: 1h
+      routes:
+        - receiver: ops-webhook
+          matchers:
+            - alertname =~ "CatsDogs.*"
+    receivers:
+      - name: "null"
+      - name: ops-webhook
+        webhook_configs:
+          - url: http://alert-logger.monitoring.svc:5001/
+            send_resolved: true

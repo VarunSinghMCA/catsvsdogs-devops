@@ -1,0 +1,64 @@
+# Small webhook receiver: prints every notification Alertmanager sends
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alert-logger
+  namespace: monitoring
+data:
+  server.js: |
+    const http = require('http');
+    http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        try {
+          for (const a of JSON.parse(body).alerts || []) {
+            console.log(`[${a.status.toUpperCase()}] ${a.labels.alertname} severity=${a.labels.severity} :: ${a.annotations.summary}`);
+          }
+        } catch (e) {
+          console.log('Received:', body);
+        }
+        res.end('ok');
+      });
+    }).listen(5001, () => console.log('Webhook receiver listening on 5001'));
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-logger
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alert-logger
+  template:
+    metadata:
+      labels:
+        app: alert-logger
+    spec:
+      containers:
+        - name: logger
+          image: node:22-alpine
+          command: ["node", "/app/server.js"]
+          ports:
+            - containerPort: 5001
+          volumeMounts:
+            - name: code
+              mountPath: /app
+      volumes:
+        - name: code
+          configMap:
+            name: alert-logger
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-logger
+  namespace: monitoring
+spec:
+  selector:
+    app: alert-logger
+  ports:
+    - port: 5001
+      targetPort: 5001
